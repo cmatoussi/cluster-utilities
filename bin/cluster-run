@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # ⚠️ DEPRECATED (personal fork, 2026-08-14): unreliable in practice, confuses agents more than
-# it helps. Use plain `ssh <host> <cmd>` instead — it rides the shared ControlMaster same as
-# this script did, no wrapper needed. `cluster-login <host>` is still the tool that matters:
+# it helps. Use `ssh -o BatchMode=yes <host> <cmd>` instead — it rides the shared ControlMaster
+# same as this script did, no wrapper needed, and BatchMode=yes alone gives the same fail-fast
+# (no hang on Duo) property this script existed for. `cluster-login <host>` is still the tool
+# that matters:
 # run it to (re-)establish the master and approve Duo when a connection is stale/dead. Kept
 # here only for reference; do not route new agent work through this script.
 #

@@ -71,8 +71,8 @@ The agent should print, and you should sanity-check: **account · partition/GPU 
 ### A.5 Report faithfully
 If a job fails, say so with the output. If a step was skipped, say it. Don't claim a result is "validated" or "done" unless the evidence is in hand. (If you write up results, prefer cautious language — "preliminary", "in this configuration", "suggests" — over absolute claims.)
 
-### A.6 Reach the cluster with plain `ssh`; refresh with `cluster-login`
-Plain `ssh <host> <cmd>` is fine for agent use — it rides the shared ControlMaster socket with no MFA prompt as long as the master is alive. (`bin/cluster-run` is deprecated — see the note at the top of this file.) If a call hangs or fails auth, the master is dead: **stop and tell the user** — they refresh from their phone (`bin/cluster-login <host>` + approve Duo); do **not** retry in a loop. Full setup: `mobile-access.md`.
+### A.6 Reach the cluster with `ssh -o BatchMode=yes`; refresh with `cluster-login`
+`ssh -o BatchMode=yes <host> <cmd>` is fine for agent use — it rides the shared ControlMaster socket with no MFA prompt as long as the master is alive; `BatchMode=yes` has zero effect on that happy path. Its only job is the master-down case: instead of a bare `ssh` potentially hanging on an unanswerable Duo/host-key prompt, it fails immediately with a clear error. (`bin/cluster-run` is deprecated — see the note at the top of this file; this flag gives the same fail-fast property without the wrapper.) On that failure: **stop and tell the user** — they refresh from their phone (`bin/cluster-login <host>` + approve Duo); do **not** retry in a loop. Full setup: `mobile-access.md`.
 
 ---
 
