@@ -1,0 +1,55 @@
+#!/bin/bash
+# Idempotently (re)mount the SSHFS "live" views of fir project dirs under ~/Projects/fir.
+# Safe to run repeatedly (e.g. from a systemd --user unit at login, or by hand after
+# `cluster-login fir`). Never hangs on Duo: rides the shared ControlMaster only
+# (BatchMode=yes) and fails fast if the master is down instead of prompting.
+#
+# On failure: the master is probably dead. Run `cluster-login fir`, then re-run this script.
+
+set -u
+OPTS='reconnect,ServerAliveInterval=15,ServerAliveCountMax=3'
+SSH_CMD='ssh -o BatchMode=yes'
+BASE=~/Projects/fir
+
+# local_subdir|remote_path
+MOUNTS=(
+  "projects/coco-pipe|/home/mat/projects/coco-pipe"
+  "projects/coco-pipe/CBraMod|/home/mat/projects/coco-pipe/CBraMod"
+  "projects/NeuroLM|/home/mat/projects/NeuroLM"
+  "projects/EEG_psychostimulant|/home/mat/projects/EEG_psychostimulant"
+  "CBraMod|/home/mat/CBraMod"
+  "spatio-EEG|/home/mat/spatio-EEG"
+  "uni2ts|/home/mat/uni2ts"
+  "coco-pipe|/home/mat/coco-pipe"
+)
+
+fail=0
+for entry in "${MOUNTS[@]}"; do
+  local_sub="${entry%%|*}"
+  remote_path="${entry##*|}"
+  local_dir="$BASE/$local_sub/live"
+
+  if mountpoint -q "$local_dir" 2>/dev/null; then
+    echo "ok (already mounted): $local_dir"
+    continue
+  fi
+
+  # Clear a stale/dead mount entry if fusermount thinks it's there but the transport is gone.
+  fusermount3 -u "$local_dir" 2>/dev/null
+
+  mkdir -p "$local_dir"
+  if sshfs "fir:$remote_path" "$local_dir" -o "$OPTS" -o ssh_command="$SSH_CMD" 2>/tmp/mount-fir-live.$$.err; then
+    echo "mounted: $local_dir"
+  else
+    echo "FAILED: $local_dir -- $(cat /tmp/mount-fir-live.$$.err)"
+    fail=1
+  fi
+  rm -f /tmp/mount-fir-live.$$.err
+done
+
+if [ "$fail" -ne 0 ]; then
+  echo
+  echo "One or more mounts failed -- the shared SSH master is probably down."
+  echo "Run: ~/Projects/cluster-utilities/bin/cluster-login fir   (approve Duo), then re-run this script."
+fi
+exit "$fail"
