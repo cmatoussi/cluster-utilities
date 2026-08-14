@@ -1,5 +1,11 @@
 # Refreshing cluster auth from your phone (for headless agents on a workstation)
 
+> **⚠️ Personal-fork deprecation note (2026-08-14).** `cluster-run`, described throughout this
+> doc as "the wrapper agents call," turned out unreliable in practice and confuses agents more
+> than it helps. Plain `ssh <host> <cmd>` is fine for agent use — it rides the same shared
+> ControlMaster socket with no wrapper needed. `cluster-login <host>` (the phone refresh button
+> below) is still exactly right and remains the one tool that matters.
+
 **Purpose.** You run **agents** (Claude Code or similar) on an always-on home **workstation**,
 and they drive an Alliance cluster (`fir`, `trillium`, …) over SSH — `sbatch`, `squeue`,
 `rsync`, `git pull`. To avoid a Duo prompt on every call they reuse a shared SSH

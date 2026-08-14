@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
+# ⚠️ DEPRECATED (personal fork, 2026-08-14): unreliable in practice, confuses agents more than
+# it helps. Use plain `ssh <host> <cmd>` instead — it rides the shared ControlMaster same as
+# this script did, no wrapper needed. `cluster-login <host>` is still the tool that matters:
+# run it to (re-)establish the master and approve Duo when a connection is stale/dead. Kept
+# here only for reference; do not route new agent work through this script.
+#
 # Agent-facing cluster runner. Reuse the shared SSH ControlMaster; NEVER prompt.
 #
 # If the master is up, the command runs instantly over the shared socket (no MFA). If the
@@ -20,6 +26,8 @@ if [ $# -lt 2 ]; then
   exit 2
 fi
 host="$1"; shift
+
+echo "cluster-run: deprecated, use plain 'ssh $host ...' instead (see banner in this script)" >&2
 
 if ! ssh -O check "$host" 2>/dev/null; then
   msg="cluster-run: SSH master for '$host' is DOWN — needs an MFA refresh from the phone."

@@ -6,6 +6,12 @@
 
 > **⚠️ Fill these in for your own setup.** Replace `<username>` with your Alliance/CCDB username everywhere. Replace `<group>` / `<lab>` with your allocation group. Use **your own** SSH keys and credentials — never reuse anyone else's. Confirm with your PI which allocation you're entitled to (`def-<lab>`, `rrg-<lab>`, `def-<lab>_gpu`).
 
+> **⚠️ Personal-fork deprecation note (2026-08-14).** `bin/cluster-run` turned out unreliable in
+> practice and confuses agents more than it helps — every mention of it below is superseded.
+> Plain `ssh <host> <cmd>` is fine for agent use; it rides the same shared ControlMaster socket
+> with no extra wrapper needed. `bin/cluster-login <host>` remains the one tool that matters —
+> run it to (re-)establish the master and approve Duo when a connection is stale or dead.
+
 ---
 
 ## TL;DR quick-start
@@ -65,8 +71,8 @@ The agent should print, and you should sanity-check: **account · partition/GPU 
 ### A.5 Report faithfully
 If a job fails, say so with the output. If a step was skipped, say it. Don't claim a result is "validated" or "done" unless the evidence is in hand. (If you write up results, prefer cautious language — "preliminary", "in this configuration", "suggests" — over absolute claims.)
 
-### A.6 Reach the cluster only through `cluster-run`
-Never call the cluster with a bare `ssh` from an agent. A fresh connection triggers Duo MFA, which an agent can't answer, so a bare `ssh` **hangs**. Route every cluster call through `bin/cluster-run <host> <cmd>` (invoke by full path): it reuses the shared SSH master, and if the master is down it exits **42** with a "needs MFA refresh" message instead of hanging. On exit 42, **stop and tell the user** — they refresh from their phone (`bin/cluster-login <host>` + approve Duo); do **not** retry in a loop. Full setup: `mobile-access.md`.
+### A.6 Reach the cluster with plain `ssh`; refresh with `cluster-login`
+Plain `ssh <host> <cmd>` is fine for agent use — it rides the shared ControlMaster socket with no MFA prompt as long as the master is alive. (`bin/cluster-run` is deprecated — see the note at the top of this file.) If a call hangs or fails auth, the master is dead: **stop and tell the user** — they refresh from their phone (`bin/cluster-login <host>` + approve Duo); do **not** retry in a loop. Full setup: `mobile-access.md`.
 
 ---
 
